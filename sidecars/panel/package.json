@@ -1,5 +1,8 @@
 {
   "name": "token-monitor-panel",
-  "version": "1.0.0",
-  "type": "module"
+  "version": "2.1.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test pricing.test.mjs"
+  }
 }

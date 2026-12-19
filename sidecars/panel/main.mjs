@@ -1,4 +1,4 @@
-// Backend for Antigravity Token & Cache Monitor UI Extension (v2.0)
+// Backend for Antigravity Token & Cache Monitor UI Extension (v2.1)
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -15,7 +15,8 @@ import {
 } from './pricing.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const BRAIN_DIR = join(homedir(), '.gemini', 'antigravity', 'brain');
+const APP_DATA_DIR = process.env.ANTIGRAVITY_APP_DATA_DIR || join(homedir(), '.gemini', 'antigravity');
+const BRAIN_DIR = join(APP_DATA_DIR, 'brain');
 
 const app = new SidecarApp();
 
@@ -249,7 +250,7 @@ function extractSettingsModelChange(content) {
   let blockMatch;
   while ((blockMatch = blockRe.exec(content)) !== null) {
     const block = blockMatch[1];
-    const selRe = /Model Selection`\s+from\s+.+?\s+to\s+([^\n<]+?)\.\s*(?:No need to comment|$)/im;
+    const selRe = /Model Selection`?\s+from\s+.+?\s+to\s+([^\n<]+?)(?:\.\s*(?:No need to comment|If reporting|$)|$)/im;
     const m = block.match(selRe);
     if (m && m[1]) {
       const candidate = m[1].trim();
@@ -464,7 +465,9 @@ function getAllConversationsStats(query) {
 
   const range = query?.range || 'all';
   const { start, end } = getTimeRangeFilter(query);
-  const convEntries = readdirSync(BRAIN_DIR);
+  const convEntries = readdirSync(BRAIN_DIR, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name);
   const activeCids = new Set(convEntries);
 
   // Prune stale cache entries for deleted conversations
@@ -633,7 +636,9 @@ function getAllConversationsStats(query) {
 function getLatestConversationId() {
   if (!existsSync(BRAIN_DIR)) return null;
   try {
-    const entries = readdirSync(BRAIN_DIR);
+    const entries = readdirSync(BRAIN_DIR, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name);
     let latestId = null;
     let latestMtime = 0;
     for (const name of entries) {

@@ -58,6 +58,17 @@ export const MODEL_CATALOG = [
       { input: 1.50, cache: 0.075, output: 7.50 }
     ]
   },
+  {
+    key: 'gemini-helium',
+    name: 'Gemini Helium',
+    shortName: 'Helium',
+    group: 'Gemini 4',
+    color: '#22c55e',
+    note: 'Gemini 4 Hydrogen 继任模型，支持 Orchestrator 执行器（隐式缓存 $0.075）',
+    rates: [
+      { input: 1.50, cache: 0.075, output: 7.50 }
+    ]
+  },
 
   // Gemini 3.x / 2.5
   {
@@ -81,6 +92,17 @@ export const MODEL_CATALOG = [
     note: '轻量高速参考费率',
     rates: [
       { input: 0.30, cache: 0.03, output: 2.50 }
+    ]
+  },
+  {
+    key: 'gemini-3.1-flash-lite',
+    name: 'Gemini 3.1 Flash-Lite',
+    shortName: '3.1 Flash-Lite',
+    group: 'Gemini 3.x / 2.5',
+    color: '#0284c7',
+    note: '轻量高速参考费率',
+    rates: [
+      { input: 0.25, cache: 0.025, output: 1.50 }
     ]
   },
   {
@@ -180,6 +202,11 @@ export const UNKNOWN_MODEL_META = {
   rates: []
 };
 
+function hasPlaceholder(str, ids) {
+  const re = new RegExp(`(?:^|[^a-z0-9])(?:(?:model_)?placeholder[_-]?)?m(?:${ids.join('|')})(?:$|[^a-z0-9])`);
+  return re.test(str);
+}
+
 export function normalizeModel(rawModel) {
   const raw = rawModel === undefined || rawModel === null ? '' : String(rawModel).trim();
   if (!raw) {
@@ -196,7 +223,7 @@ export function normalizeModel(rawModel) {
   const isOrch = str.includes('orchestrator');
 
   // 1. Orchestrator worker must match before generic flash rules
-  if (str.includes('flash-worker') || str.includes('worker-agy')) {
+  if (str.includes('flash-worker') || str.includes('worker-agy') || hasPlaceholder(str, ['669'])) {
     return {
       modelKey: 'gemini-4-hydrogen',
       displayName: 'Hydrogen (Worker)',
@@ -206,45 +233,59 @@ export function normalizeModel(rawModel) {
     };
   }
 
-  // 2. Gemini 4 Neon (including Orchestrator Neon)
-  if (str.includes('neon')) {
+  // 2. Gemini Helium (successor to Hydrogen, supports Orchestrator executor)
+  if (str.includes('helium')) {
+    return {
+      modelKey: 'gemini-helium',
+      displayName: isOrch ? 'Helium (Plan)' : 'Gemini Helium',
+      rawModel: raw,
+      isWorker: false,
+      isOrchestrator: isOrch
+    };
+  }
+
+  // 3. Gemini 4 Neon (including Orchestrator Neon & placeholder IDs)
+  const isNeonOrch = isOrch || hasPlaceholder(str, ['537']);
+  if (str.includes('neon') || hasPlaceholder(str, ['532', '533', '534', '535', '537'])) {
     return {
       modelKey: 'gemini-4-neon',
-      displayName: isOrch ? 'Neon (Plan)' : 'Gemini 4 Neon',
+      displayName: isNeonOrch ? 'Neon (Plan)' : 'Gemini 4 Neon',
       rawModel: raw,
       isWorker: false,
-      isOrchestrator: isOrch
+      isOrchestrator: isNeonOrch
     };
   }
 
-  // 3. Gemini 4 Carbon
-  if (str.includes('carbon') || str.includes('m670')) {
+  // 4. Gemini 4 Carbon (including placeholder IDs)
+  const isCarbonOrch = isOrch || hasPlaceholder(str, ['667']);
+  if (str.includes('carbon') || hasPlaceholder(str, ['670', '667', '427', '437', '438', '104'])) {
     return {
       modelKey: 'gemini-4-carbon',
-      displayName: isOrch ? 'Carbon (Plan)' : 'Gemini 4 Carbon',
+      displayName: isCarbonOrch ? 'Carbon (Plan)' : 'Gemini 4 Carbon',
       rawModel: raw,
       isWorker: false,
-      isOrchestrator: isOrch
+      isOrchestrator: isCarbonOrch
     };
   }
 
-  // 4. Gemini 4 Argon (including bare orchestrator & g1-pro variants)
+  // 5. Gemini 4 Argon (including bare orchestrator, g1-pro & placeholder IDs)
+  const isArgonOrch = isOrch || hasPlaceholder(str, ['668', '681']);
   if (
     str.includes('argon') ||
-    str.includes('m668') ||
+    hasPlaceholder(str, ['668', '681', '417', '418', '419', '105']) ||
     /\bgemini-pro-orchestrator(?:-(?:argon|g1(?:-pro)?))?$/.test(str)
   ) {
     return {
       modelKey: 'gemini-4-argon',
-      displayName: isOrch ? 'Argon (Plan)' : 'Gemini 4 Argon',
+      displayName: isArgonOrch ? 'Argon (Plan)' : 'Gemini 4 Argon',
       rawModel: raw,
       isWorker: false,
-      isOrchestrator: isOrch
+      isOrchestrator: isArgonOrch
     };
   }
 
-  // 5. Gemini 4 Hydrogen
-  if (str.includes('hydrogen')) {
+  // 6. Gemini 4 Hydrogen (including placeholder IDs)
+  if (str.includes('hydrogen') || hasPlaceholder(str, ['525', '526', '527', '528', '530', '531', '578'])) {
     return {
       modelKey: 'gemini-4-hydrogen',
       displayName: 'Gemini 4 Hydrogen',
@@ -254,13 +295,12 @@ export function normalizeModel(rawModel) {
     };
   }
 
-  // 6. Gemini 3.8 Flash
+  // 7. Gemini 3.8 Flash (including placeholder IDs)
   if (
     str.includes('3.8-flash') ||
     str.includes('3.8 flash') ||
     str.includes('flash-n') ||
-    str.includes('m318') ||
-    str.includes('m322')
+    hasPlaceholder(str, ['318', '319', '320', '322', '37'])
   ) {
     return {
       modelKey: 'gemini-3.8-flash',
@@ -271,8 +311,24 @@ export function normalizeModel(rawModel) {
     };
   }
 
-  // 7. Gemini 3.5 Flash-Lite
-  if (str.includes('flash-lite') || str.includes('3.5-flash-lite') || str.includes('3.5 flash-lite')) {
+  // 8. Gemini 3.1 Flash-Lite (must match before generic flash-lite)
+  if (str.includes('3.1-flash-lite') || str.includes('3.1 flash-lite') || hasPlaceholder(str, ['50'])) {
+    return {
+      modelKey: 'gemini-3.1-flash-lite',
+      displayName: 'Gemini 3.1 Flash-Lite',
+      rawModel: raw,
+      isWorker: false,
+      isOrchestrator: false
+    };
+  }
+
+  // 9. Gemini 3.5 Flash-Lite
+  if (
+    str.includes('3.5-flash-lite') ||
+    str.includes('3.5 flash-lite') ||
+    str.includes('flash-lite') ||
+    hasPlaceholder(str, ['198'])
+  ) {
     return {
       modelKey: 'gemini-3.5-flash-lite',
       displayName: 'Gemini 3.5 Flash-Lite',
@@ -305,7 +361,7 @@ export function normalizeModel(rawModel) {
   }
 
   // 10. Claude Opus 5.5
-  if (/opus[-_ ]?5[._-]5/.test(str) || /5[._-]5[-_ ]?opus/.test(str)) {
+  if (/opus[-_ ]?5[._-]5/.test(str) || /5[._-]5[-_ ]?opus/.test(str) || hasPlaceholder(str, ['400', '401', '402'])) {
     return {
       modelKey: 'claude-opus-5-5',
       displayName: 'Claude Opus 5.5',
@@ -316,7 +372,7 @@ export function normalizeModel(rawModel) {
   }
 
   // 11. Claude Sonnet 5.5
-  if (/sonnet[-_ ]?5[._-]5/.test(str) || /5[._-]5[-_ ]?sonnet/.test(str)) {
+  if (/sonnet[-_ ]?5[._-]5/.test(str) || /5[._-]5[-_ ]?sonnet/.test(str) || hasPlaceholder(str, ['403', '404', '405'])) {
     return {
       modelKey: 'claude-sonnet-5-5',
       displayName: 'Claude Sonnet 5.5',

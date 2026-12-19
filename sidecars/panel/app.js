@@ -1,4 +1,4 @@
-// Frontend logic for Token & Cache Monitor UI Extension (v2.0)
+// Frontend logic for Token & Cache Monitor UI Extension (v2.1)
 const $ = (id) => document.getElementById(id);
 
 const STORAGE_KEYS = {
@@ -16,8 +16,10 @@ const FALLBACK_PRICING = {
     { key: 'gemini-4-argon', name: 'Gemini 4 Argon', shortName: '4 Argon', group: 'Gemini 4', color: '#6366f1', rates: [{ effectiveTo: '2026-11-30', input: 2.00, cache: 0.10, output: 10.00 }, { effectiveFrom: '2026-12-01', input: 4.00, cache: 0.20, output: 20.00 }] },
     { key: 'gemini-4-carbon', name: 'Gemini 4 Carbon', shortName: '4 Carbon', group: 'Gemini 4', color: '#8b5cf6', rates: [{ effectiveTo: '2026-11-30', input: 2.00, cache: 0.10, output: 10.00 }, { effectiveFrom: '2026-12-01', input: 4.00, cache: 0.20, output: 20.00 }] },
     { key: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen', shortName: '4 Hydrogen', group: 'Gemini 4', color: '#10b981', rates: [{ input: 1.50, cache: 0.075, output: 7.50 }] },
+    { key: 'gemini-helium', name: 'Gemini Helium', shortName: 'Helium', group: 'Gemini 4', color: '#22c55e', rates: [{ input: 1.50, cache: 0.075, output: 7.50 }] },
     { key: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash', shortName: '3.8 Flash', group: 'Gemini 3.x / 2.5', color: '#3b82f6', rates: [{ effectiveTo: '2026-12-31', input: 0.75, cache: 0.075, output: 3.75 }, { effectiveFrom: '2027-01-01', input: 1.50, cache: 0.15, output: 7.50 }] },
     { key: 'gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite', shortName: '3.5 Flash-Lite', group: 'Gemini 3.x / 2.5', color: '#38bdf8', rates: [{ input: 0.30, cache: 0.03, output: 2.50 }] },
+    { key: 'gemini-3.1-flash-lite', name: 'Gemini 3.1 Flash-Lite', shortName: '3.1 Flash-Lite', group: 'Gemini 3.x / 2.5', color: '#0284c7', rates: [{ input: 0.25, cache: 0.025, output: 1.50 }] },
     { key: 'gemini-3.1-pro', name: 'Gemini 3.1 Pro', shortName: '3.1 Pro', group: 'Gemini 3.x / 2.5', color: '#0ea5e9', rates: [{ maxPromptTokens: 200000, input: 2.00, cache: 0.20, output: 12.00 }, { minPromptTokens: 200001, input: 4.00, cache: 0.40, output: 18.00 }] },
     { key: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro', shortName: '2.5 Pro', group: 'Gemini 3.x / 2.5', color: '#64748b', rates: [{ maxPromptTokens: 200000, input: 1.25, cache: 0.125, output: 10.00 }, { minPromptTokens: 200001, input: 2.50, cache: 0.25, output: 15.00 }] },
     { key: 'claude-opus-5-5', name: 'Claude Opus 5.5', shortName: 'Opus 5.5', group: 'Claude', color: '#ec4899', rates: [{ input: 4.00, cache: 0.20, output: 20.00 }] },
